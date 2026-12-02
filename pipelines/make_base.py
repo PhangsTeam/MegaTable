@@ -238,8 +238,8 @@ class PhangsBaseMegaTable(StatsTable):
             cosi=1., e_sys=None, snr_thresh=None):
         cal_UVIR = {  # Leroy+19, Table 7
             'FUVW4': (-43.42, 154*u.nm, -42.73, 22*u.um),
-            'NUVW4': (-43.24, 154*u.nm, -42.79, 22*u.um),
-            'FUVW3': (-43.42, 231*u.nm, -42.79, 12*u.um),
+            'NUVW4': (-43.24, 231*u.nm, -42.79, 22*u.um),
+            'FUVW3': (-43.42, 154*u.nm, -42.79, 12*u.um),
             'NUVW3': (-43.24, 231*u.nm, -42.86, 12*u.um)}
         cal_IR = {  # Leroy+19, Table 7
             'W4ONLY': (-42.63, 22*u.um),

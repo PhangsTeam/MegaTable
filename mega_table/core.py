@@ -562,6 +562,17 @@ class VoronoiTessTable(StatsTable):
             seeds_dec: Optional[ArrayLike] = None,
             seed_spacing: Optional[float] = None,
             tile_shape: str = 'square') -> None:
+        self._center = SkyCoord(center_ra * u.deg, center_dec * u.deg)
+        self._fov = fov_radius * u.deg
+        cos_dec = np.cos(self._center.dec.to('rad').value)
+        # Use the same small-angle scale as the tile lookup.
+        ra_offset = self._center.ra.wrap_at(180 * u.deg)
+        if abs(ra_offset) * cos_dec <= self._fov:
+            warnings.warn(
+                "The field of view reaches RA = 0/360 degrees. "
+                "The small-angle approximation may assign coordinates "
+                "to the wrong tile.", stacklevel=2)
+
         # if seed locations are specified, write them into the table
         if seeds_ra is not None and seeds_dec is not None:
             ras, decs = np.broadcast_arrays(seeds_ra, seeds_dec)
@@ -569,18 +580,12 @@ class VoronoiTessTable(StatsTable):
             t['RA'] = ras * u.deg
             t['DEC'] = decs * u.deg
             super().__init__(t)
-            self._center = SkyCoord(
-                center_ra * u.deg, center_dec * u.deg)
-            self._fov = fov_radius * u.deg
             self.meta['TBLTYPE'] = self.__name__
             return
 
         # if seed locations are not specified, generate a list of
         # locations based on specified tile shape and seed spacing
         super().__init__()
-        self._center = SkyCoord(center_ra * u.deg, center_dec * u.deg)
-        self._fov = fov_radius * u.deg
-        cos_dec = np.cos(self._center.dec.to('rad').value)
         if seed_spacing is None:
             raise ValueError("Missing seed spacing information")
         else:

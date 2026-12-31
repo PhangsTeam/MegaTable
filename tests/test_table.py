@@ -5,6 +5,8 @@ calc_catalog_stats, calc_image_stats) is exercised entirely through the
 user-facing classes rather than their internal base classes.
 """
 
+import warnings
+
 import numpy as np
 import pytest
 from astropy import units as u
@@ -273,6 +275,19 @@ class TestApertureMegaTable:
 
 
 class TestTessellMegaTable:
+
+    @pytest.mark.parametrize('ra, dec', [
+        (0.01, 0.0), (359.99, 0.0), (-0.01, 0.0), (0.025, 60.0),
+    ])
+    def test_warns_at_ra_wrap(self, ra: float, dec: float) -> None:
+        with pytest.warns(UserWarning, match="RA = 0/360") as caught:
+            TessellMegaTable(ra, dec, 60.0, 15.0)
+        assert len(caught) == 1
+
+    def test_no_warning_outside_ra_wrap(self) -> None:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", UserWarning)
+            TessellMegaTable(0.025, 0.0, 60.0, 15.0)
 
     def test_hexagon_tiles(self) -> None:
         mt = TessellMegaTable(180.0, 0.0, 60.0, 15.0, tile_shape='hexagon')

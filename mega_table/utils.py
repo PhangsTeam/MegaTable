@@ -1,4 +1,5 @@
 import os
+import warnings
 from typing import Any, Optional, Sequence, Tuple, Union
 
 import numpy as np
@@ -352,7 +353,13 @@ def deproject(
 
     # recast the ra and dec arrays in term of the center coordinates
     # arrays are now in degrees from the center
-    dx_deg = (ra_deg - x0_deg) * np.cos(np.deg2rad(y0_deg))
+    dx_deg = ra_deg - x0_deg
+    if np.any(dx_deg > 180) or np.any(dx_deg < -180):
+        warnings.warn(
+            "Coordinates cross RA = 0/360 degrees. "
+            "The small-angle approximation may give incorrect offsets.",
+            stacklevel=2)
+    dx_deg = dx_deg * np.cos(np.deg2rad(y0_deg))
     dy_deg = dec_deg - y0_deg
 
     # rotation angle (rotate x-axis up to the major axis)

@@ -34,6 +34,16 @@ def test_deproject_skycoord_center() -> None:
     assert r[0] == pytest.approx(0.0, abs=1e-12)
 
 
+@pytest.mark.parametrize('center, ra', [(359.99, 0.01), (0.01, 359.99)])
+def test_deproject_warns_at_ra_wrap(center: float, ra: float) -> None:
+    with pytest.warns(UserWarning, match="RA = 0/360"):
+        deproject(
+            center_coord=(center, 0.0),
+            ra=np.array([center, ra]),
+            dec=np.array([0.0, 0.0]),
+        )
+
+
 def test_deproject_faceon_dec_offset() -> None:
     # Face-on disk (incl=0, pa=0): a point 0.1 deg north of center
     # should have radius = 0.1 deg.

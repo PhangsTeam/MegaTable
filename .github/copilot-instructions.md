@@ -10,6 +10,7 @@
   - `python pipelines/make_gauss.py`
   - `python pipelines/make_combined.py`
   - `python pipelines/gen_column_descr.py`
+- Run the test suite with `python -m pytest -q tests`.
 - Do not invent package, lint, or test commands that are not present in the repo. If you add tests or tooling later, document the exact invocation here instead of assuming a standard Python layout.
 
 ## High-level architecture
